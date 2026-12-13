@@ -1,0 +1,1 @@
+{"name": "railway-node", "version": "1.0.0", "private": true, "description": "Minimal Node web app: / returns ok, /ws is VLESS over WebSocket, /sub returns a base64 subscription.", "main": "server.js", "scripts": {"start": "node server.js"}, "engines": {"node": ">=18"}}
