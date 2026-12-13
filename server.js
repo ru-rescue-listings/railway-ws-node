@@ -9,8 +9,8 @@ const PORT = process.env.PORT || 8080;
 
 // Public domains of the two services. Updated after Railway generates them.
 const PEERS = [
-  { host: 'REPLACE-US.up.railway.app', name: '美国加利福尼亚机房' },
-  { host: 'REPLACE-SG.up.railway.app', name: '新加坡机房' },
+  { host: 'node-us-production-645b9e71.up.railway.app', name: '美国加利福尼亚机房' },
+  { host: 'node-sg-production-b3b9803e.up.railway.app', name: '新加坡机房' },
 ];
 
 function subscription() {
