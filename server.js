@@ -11,6 +11,7 @@ const PORT = process.env.PORT || 8080;
 const PEERS = [
   { host: 'node-us-production-645b9e71.up.railway.app', name: '美国加利福尼亚机房' },
   { host: 'node-sg-production-b3b9803e.up.railway.app', name: '新加坡机房' },
+  { host: 'node-eu-production-c68b5e44.up.railway.app', name: '荷兰阿姆斯特丹机房' },
 ];
 
 function subscription() {
