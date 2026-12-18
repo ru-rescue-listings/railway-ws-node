@@ -13,6 +13,7 @@ const PEERS = [
   { host: 'node-us-production-645b9e71.up.railway.app', name: '美国加利福尼亚机房' },
   { host: 'node-sg-production-b3b9803e.up.railway.app', name: '新加坡机房' },
   { host: 'node-eu-production-c68b5e44.up.railway.app', name: '荷兰阿姆斯特丹机房' },
+  { host: 'node-useast-production.up.railway.app', name: '美国弗吉尼亚机房' },
 ];
 
 function subscription() {
@@ -23,6 +24,7 @@ function subscription() {
   const relays = [
     { path: '/r-us', name: '中转-美国加利福尼亚' },
     { path: '/r-eu', name: '中转-荷兰阿姆斯特丹' },
+    { path: '/r-useast', name: '中转-美国弗吉尼亚' },
   ].map(({ path, name }) =>
     `vless://${UUID}@${gate}:443?encryption=none&security=tls&sni=${gate}` +
     `&fp=chrome&type=ws&host=${gate}&path=${encodeURIComponent(path)}#${encodeURIComponent(name)}`);
@@ -55,7 +57,7 @@ function sendFrame(socket, opcode, payload) {
 server.on('upgrade', (req, socket) => {
   const path = (req.url || '').split('?')[0];
   const key = req.headers['sec-websocket-key'];
-  const relayTargets = { '/r-us': PEERS[0].host, '/r-sg': PEERS[1].host, '/r-eu': PEERS[2].host };
+  const relayTargets = { '/r-us': PEERS[0].host, '/r-sg': PEERS[1].host, '/r-eu': PEERS[2].host, '/r-useast': PEERS[3].host };
   if (relayTargets[path] && key) {
     const target = relayTargets[path];
     const up = tls.connect(443, target, { servername: target }, () => {
