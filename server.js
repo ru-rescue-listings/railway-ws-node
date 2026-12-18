@@ -3,6 +3,7 @@
 const http = require('http');
 const net = require('net');
 const crypto = require('crypto');
+const tls = require('tls');
 
 const UUID = (process.env.UUID || '').toLowerCase();
 const PORT = process.env.PORT || 8080;
@@ -18,7 +19,14 @@ function subscription() {
   const links = PEERS.map(({ host, name }) =>
     `vless://${UUID}@${host}:443?encryption=none&security=tls&sni=${host}` +
     `&fp=chrome&type=ws&host=${host}&path=%2Fws#${encodeURIComponent(name)}`);
-  return Buffer.from(links.join('\n')).toString('base64');
+  const gate = PEERS[1].host;
+  const relays = [
+    { path: '/r-us', name: '中转-美国加利福尼亚' },
+    { path: '/r-eu', name: '中转-荷兰阿姆斯特丹' },
+  ].map(({ path, name }) =>
+    `vless://${UUID}@${gate}:443?encryption=none&security=tls&sni=${gate}` +
+    `&fp=chrome&type=ws&host=${gate}&path=${encodeURIComponent(path)}#${encodeURIComponent(name)}`);
+  return Buffer.from(links.concat(relays).join('\n')).toString('base64');
 }
 
 const server = http.createServer((req, res) => {
@@ -47,6 +55,18 @@ function sendFrame(socket, opcode, payload) {
 server.on('upgrade', (req, socket) => {
   const path = (req.url || '').split('?')[0];
   const key = req.headers['sec-websocket-key'];
+  const relayTargets = { '/r-us': PEERS[0].host, '/r-sg': PEERS[1].host, '/r-eu': PEERS[2].host };
+  if (relayTargets[path] && key) {
+    const target = relayTargets[path];
+    const up = tls.connect(443, target, { servername: target }, () => {
+      up.write('GET /ws HTTP/1.1\r\nHost: ' + target + '\r\nUpgrade: websocket\r\n' +
+        'Connection: Upgrade\r\nSec-WebSocket-Key: ' + key + '\r\nSec-WebSocket-Version: 13\r\n\r\n');
+      socket.pipe(up); up.pipe(socket);
+    });
+    up.on('error', () => socket.destroy());
+    socket.on('error', () => up.destroy());
+    return;
+  }
   if (path !== '/ws' || !key || !UUID) { socket.destroy(); return; }
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n' +
     `Connection: Upgrade\r\nSec-WebSocket-Accept: ${acceptKey(key)}\r\n\r\n`);
