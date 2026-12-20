@@ -29,6 +29,9 @@ function subscription() {
     { path: '/r-kr', name: '中转-韩国家宽' },
     { path: '/r-th', name: '中转-泰国家宽' },
     { path: '/r-my', name: '中转-马来西亚家宽' },
+    { path: '/r-vn', name: '中转-越南家宽' },
+    { path: '/r-ru', name: '中转-俄罗斯家宽' },
+    { path: '/r-it', name: '中转-意大利家宽' },
   ].map(({ path, name }) =>
     `vless://${UUID}@${gate}:443?encryption=none&security=tls&sni=${gate}` +
     `&fp=chrome&type=ws&host=${gate}&path=${encodeURIComponent(path)}#${encodeURIComponent(name)}`);
@@ -62,7 +65,7 @@ server.on('upgrade', (req, socket) => {
   const path = (req.url || '').split('?')[0];
   const key = req.headers['sec-websocket-key'];
   const relayTargets = { '/r-us': PEERS[0].host, '/r-sg': PEERS[1].host, '/r-eu': PEERS[2].host, '/r-useast': PEERS[3].host };
-  const homePorts = { '/r-jp': 10001, '/r-kr': 10002, '/r-ush': 10003, '/r-th': 10004, '/r-vn': 10005, '/r-my': 10006, '/r-ru': 10007 };
+  const homePorts = { '/r-jp': 10001, '/r-kr': 10002, '/r-ush': 10003, '/r-th': 10004, '/r-vn': 10005, '/r-my': 10006, '/r-ru': 10007, '/r-it': 10008 };
   if (homePorts[path] && key) {
     const up = net.connect(homePorts[path], '127.0.0.1', () => {
       up.write('GET ' + path + ' HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\n' +
