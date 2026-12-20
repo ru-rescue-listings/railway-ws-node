@@ -30,8 +30,6 @@ function subscription() {
     { path: '/r-th', name: '中转-泰国家宽' },
     { path: '/r-my', name: '中转-马来西亚家宽' },
     { path: '/r-vn', name: '中转-越南家宽' },
-    { path: '/r-ru', name: '中转-俄罗斯家宽' },
-    { path: '/r-it', name: '中转-意大利家宽' },
   ].map(({ path, name }) =>
     `vless://${UUID}@${gate}:443?encryption=none&security=tls&sni=${gate}` +
     `&fp=chrome&type=ws&host=${gate}&path=${encodeURIComponent(path)}#${encodeURIComponent(name)}`);
