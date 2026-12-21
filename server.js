@@ -36,9 +36,26 @@ function subscription() {
   return Buffer.from(links.concat(relays).join('\n')).toString('base64');
 }
 
+function clashYaml() {
+  const gate = PEERS[1].host;
+  const entries = PEERS.map(({host,name})=>({host,name,path:'/ws'})).concat([
+    {path:'/r-us',name:'中转-美国加利福尼亚'},{path:'/r-eu',name:'中转-荷兰阿姆斯特丹'},
+    {path:'/r-useast',name:'中转-美国弗吉尼亚'},{path:'/r-jp',name:'中转-日本家宽'},
+    {path:'/r-kr',name:'中转-韩国家宽'},{path:'/r-th',name:'中转-泰国家宽'},
+    {path:'/r-my',name:'中转-马来西亚家宽'},{path:'/r-vn',name:'中转-越南家宽'},
+  ].map(e=>({host:gate,...e})));
+  const proxies = entries.map(e=>`  - name: "${e.name}"\n    type: vless\n    server: ${e.host}\n    port: 443\n    uuid: ${UUID}\n    network: ws\n    tls: true\n    udp: false\n    servername: ${e.host}\n    client-fingerprint: chrome\n    ws-opts:\n      path: "${e.path}"\n      headers:\n        Host: ${e.host}`).join('\n');
+  const names = entries.map(e=>`      - "${e.name}"`).join('\n');
+  return `mixed-port: 7890\nallow-lan: false\nmode: rule\nlog-level: info\nproxies:\n${proxies}\nproxy-groups:\n  - name: "PROXY"\n    type: select\n    proxies:\n${names}\n      - DIRECT\nrules:\n  - MATCH,PROXY\n`;
+}
+
 const server = http.createServer((req, res) => {
   const path = (req.url || '/').split('?')[0];
   if (path === '/') { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok'); }
+  else if (path === '/clash') {
+    if (!UUID) { res.writeHead(500); res.end('UUID not set'); return; }
+    res.writeHead(200, { 'Content-Type': 'text/yaml; charset=utf-8' }); res.end(clashYaml());
+  }
   else if (path === '/sub') {
     if (!UUID) { res.writeHead(500); res.end('UUID not set'); return; }
     res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end(subscription());
